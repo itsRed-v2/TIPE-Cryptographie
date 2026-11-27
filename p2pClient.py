@@ -32,9 +32,10 @@ class PacketType(Enum):
     def byte(self):
         return self.value.to_bytes(1)
 
-class KeyType(Enum):
+class Protocol(Enum):
     ELGAMAL = 1
     RSA = 2
+    Clear = 3
 
     def byte(self):
         return self.value.to_bytes(1)
@@ -125,10 +126,12 @@ def start_communicating(connection: socket.socket):
 # Crypte et envoie un message
 def send_message(sock: socket.socket, message: str, remotePublicKey: bytes):
     remoteKeySize = len(remotePublicKey)
-    if protocol == KeyType.ELGAMAL:
+    if protocol == Protocol.ELGAMAL:
         content = chiffrementElGamal(message, remotePublicKey, remoteKeySize)
-    else:
+    elif protocol == Protocol.RSA:
         content = chiffrementRSA(message, remotePublicKey, remoteKeySize)
+    else:
+        content = bytes(message, "utf-8")
     length = len(content)
     # Création du paquet par concaténation de bytes
     # (2 bytes pour la longueur, 1 byte pour le type de packet, puis le contenu)
@@ -137,19 +140,21 @@ def send_message(sock: socket.socket, message: str, remotePublicKey: bytes):
 
 # Décrypte et affiche un message reçu.
 def receive_message(packetContent: bytes):
-    if protocol == KeyType.ELGAMAL:
+    if protocol == Protocol.ELGAMAL:
         msg = déchiffrementElGamal(packetContent, privateKey, KEY_SIZE)
-    else:
+    elif protocol == Protocol.RSA:
         msg = dechiffrementTRC(packetContent, privateKey, KEY_SIZE)
+    else:
+        msg = packetContent.decode("utf-8")
     print("Message received:", msg)
 
-def send_key(sock: socket.socket, key: bytes, keyType: KeyType):
+def send_key(sock: socket.socket, key: bytes, protocol: Protocol):
     length = 1 + len(key)
     # Création du paquet par concaténation de bytes
     # (2 bytes pour la longueur, 1 byte pour le type de packet, puis le contenu)
     packet = length.to_bytes(2) \
             + PacketType.PUBKEY_SHARE.byte() \
-            + keyType.byte() \
+            + protocol.byte() \
             + key
     sock.send(packet)
 
@@ -197,14 +202,19 @@ if len(sys.argv) <= 2:
     print_help()
     exit(1)
 
-if sys.argv[1].lower() == "rsa":
-    protocol = KeyType.RSA
+protocolStr = sys.argv[1].lower()
+if protocolStr == "rsa":
+    protocol = Protocol.RSA
     privateKey = readRsaPrivateKey(KEY_SIZE,rsaPrivateKeyFile)
     publicKey = readRsaPublicKey(KEY_SIZE,rsaPublicKeyFile)
-elif sys.argv[1].lower() == "eg" or sys.argv[1].lower() == "elgamal":
-    protocol = KeyType.ELGAMAL
+elif protocolStr == "eg" or protocolStr == "elgamal":
+    protocol = Protocol.ELGAMAL
     privateKey = readEgKeyFromFile(egPrivateKeyFile, KEY_SIZE)
     publicKey = readEgKeyFromFile(egPublicKeyFile, KEY_SIZE)
+elif protocolStr == "clear":
+    protocol = Protocol.Clear
+    privateKey = bytes() # Tableau de bytes vide
+    publicKey = bytes()
 else:
     print_help()
     exit(1)
