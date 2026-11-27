@@ -11,7 +11,7 @@ def generatePrimeWithLargeDivisor(byteLength: int):
     q_max = 2**(8*byteLength - m - 1) - 1
     r_max = 2**m - 1 # 255 quand m vaut 8
     while True:
-        q = genere_nb_premier_crible_rabin(q_max, 2)
+        q = genere_nb_premier_crible_rabin(q_max, 2, True)
         for r in range(2,r_max):
             p = 2*r*q + 1
             if test_primalité(p, 2):

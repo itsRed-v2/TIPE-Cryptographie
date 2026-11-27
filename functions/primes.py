@@ -116,7 +116,7 @@ def test_primalité(n, t):
     # crible(n) retourne False, d'où l'optimisation.
     return crible(n) and MillerRabin(n, t)
 
-def genere_nb_premier_crible_rabin(valeurMax: int, t: int):
+def genere_nb_premier_crible_rabin(valeurMax: int, t: int, log=False):
     s = 0
     r = 0
     tot = 0
@@ -129,7 +129,8 @@ def genere_nb_premier_crible_rabin(valeurMax: int, t: int):
             continue
         r += 1
         if MillerRabin(a, t):
-            print("Sieve:", s, "rabin:", r, "tot:", tot, f"{100*s/tot:.0f}%")
+            if log:
+                print("Sieve:", s, "rabin:", r, "tot:", tot, f"{100*s/tot:.0f}%")
             return a
 
 
