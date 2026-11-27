@@ -1,10 +1,11 @@
 import base64
+import time
 
 # Ce fichier contient les fonctions qui sont utiles à la fois à ElGamal et à RSA
 
-##############################################################
-# Isomorphisme entre espace des textes et espace des entiers #
-##############################################################
+###########################################################
+# Bijection entre espace des textes et espace des entiers #
+###########################################################
 
 def textToNumber(text: str, bufferLength: int):
     buffer = text.encode('utf-8')
@@ -81,3 +82,14 @@ def readBytesFromFile(expectedSize: int, filename: str):
         assert len(buffer) == expectedSize and "Key size in file does not match expected size"
         return buffer
 
+################################
+# Mesures de temps d'execution #
+################################
+
+def measure(nom: str, func):
+    start = time.time()
+    func()
+    end = time.time()
+    elapsed = end - start
+    print(f"'{nom}': {elapsed:.6f}")
+    return elapsed

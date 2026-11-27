@@ -32,7 +32,8 @@ def dechiffrementTRC(chiffré: bytes, PrivateKey: bytes, Ksize: int):
 
 def generateKeyPair(KeySize):
     valeurMax = 2**(4*KeySize) - 1
-    p, q = genere_nb_premier(valeurMax), genere_nb_premier(valeurMax)
+    p = genere_nb_premier_crible_rabin(valeurMax, 2)
+    q = genere_nb_premier_crible_rabin(valeurMax, 2)
     n=p*q
     phi=(p-1)*(q-1)
     if (phi <= e):
@@ -41,19 +42,6 @@ def generateKeyPair(KeySize):
     if d < 0:
         d += phi
     return rsaPublicKeyToBytes(KeySize, (e,n)), rsaPrivateKeyToBytes(KeySize, (p,q,d))
-
-def generateKeyPair_Rabin(KeySize):
-    valeurMax = 2**(4*KeySize) - 1
-    p, q = genere_nb_premier_crible_rabin(valeurMax,2), genere_nb_premier_crible_rabin(valeurMax,2)
-    n=p*q
-    phi=(p-1)*(q-1)
-    if (phi <= e):
-        raise ValueError("Phi est trop petit")
-    _,d=euclide_etendu_recursif(phi,e)
-    if d < 0:
-        d += phi
-    return rsaPublicKeyToBytes(KeySize, (e,n)), rsaPrivateKeyToBytes(KeySize, (p,q,d))
-
 
 #########################
 # MANIPULATION DES CLÉS #
