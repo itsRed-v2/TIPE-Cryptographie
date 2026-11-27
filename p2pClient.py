@@ -11,7 +11,7 @@ import signal
 # === CONSTANTS ===
 # =================
 
-HOST_PORT = 6008
+HOST_DEFAULT_PORT = 6008
 KEY_SIZE = 256
 
 rsaPrivateKeyFile = "RSAprivate.key"
@@ -60,13 +60,13 @@ def read_stdin(connection: socket.socket, remotePublicKey: bytes):
 
 # Cette fonction crée un serveur qui va réceptionner une éventuelle connection
 # de la part d'un ordinateur qui veut communiquer.
-def listen_for_peers():
-    HOST_IP = get_ip()
+def listen_for_peers(port: int):
+    host_ip = get_ip()
 
     serverSocket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    serverSocket.bind((HOST_IP, HOST_PORT))
+    serverSocket.bind((host_ip, port))
     serverSocket.listen(0) # become a server socket, only one connection allowed (no backlog).
-    print(f"Listening for incoming connections on local network at {HOST_IP}:{HOST_PORT}")
+    print(f"Listening for incoming connections on local network at {host_ip}:{port}")
 
     # La fonction accept est bloquante et retourne un socket
     # dès qu'une connection est reçue par le serveur.
@@ -182,10 +182,9 @@ def sigint_handler(_sig, _frame):
 
 def print_help():
     print("Syntax:")
-    print(sys.argv[0], "rsa listen")
-    print(sys.argv[0], "rsa connect ip:port")
-    print(sys.argv[0], "elgamal listen")
-    print(sys.argv[0], "elgamal connect ip:port")
+    print("- p2pClient.py PROTOCOL listen [port]")
+    print("- p2pClient.py PROTOCOL connect <ip:port>")
+    print("PROTOCOL can be one of: 'rsa', 'elgamal', 'clear'")
 
 # ============
 # === CODE ===
@@ -220,7 +219,15 @@ else:
     exit(1)
 
 if sys.argv[2] == "listen":
-    listen_for_peers()
+    if len(sys.argv) >= 4:
+        try:
+            port = int(sys.argv[3])
+        except:
+            print_help()
+            exit(1)
+    else:
+        port = HOST_DEFAULT_PORT
+    listen_for_peers(port)
 elif sys.argv[2] == "connect":
     try:
         addr_str = sys.argv[3]
