@@ -3,7 +3,7 @@ from functions.common import exponentiationModulaireIterative, exponentiationMod
 from matplotlib import pyplot as plt
 import random
 import time
-
+import numpy as np
 def measure(nom: str, func):
     start = time.time()
     func()
@@ -86,7 +86,7 @@ def generateExponentiationPlot():
     times1 = []
     times2 = []
     times3 = []
-    for keySize in range(16, 512, 16):
+    for keySize in range(16, 1024, 16):
         module = 2**(8 * keySize)
         x = random.randint(1, module - 1)
 
@@ -94,9 +94,10 @@ def generateExponentiationPlot():
         times1.append(measure(f"Iteratif {keySize}", lambda: exponentiationModulaireIterative(3, x, module)) * 1000)
         times2.append(measure(f"Recursif {keySize}", lambda: exponentiationModulaireRecursive(3, x, module)) * 1000)
         # times3.append(measure(f"Recursif buggé {keySize}", lambda: exponentiationModulaireRecursiveBuggée(3, x, module)) * 1000)
-
+    reg=regressionP(times2)
     plt.plot(sizes, times1, "+", label = "3^x mod n (Itératif)")
     plt.plot(sizes, times2, "+", label = "3^x mod n (Récursif)")
+    plt.plot(sizes,reg,"+", label = "regression")
     # plt.plot(sizes, times3, "+", label = "3^x (Récursif buggé)")
     plt.xlabel("taille des entiers x et n (bytes)")
     plt.ylabel("temps (ms)")
@@ -105,7 +106,21 @@ def generateExponentiationPlot():
     
     plt.title("Temps d'exécution de l'exponentiation modulaire")
     plt.show()
+    
 
-generateOperationsPlot()
-# generateExponentiationPlot()
 
+
+def regressionP(L):
+    L=np.array(L)
+    L=np.log(L)
+    A=np.arange(16,1024,16)
+    reg=np.polynomial.Polynomial.fit(A,L,deg=1)
+    coefficient = np.array(reg.convert().coef)
+    coefficient=A*coefficient[1]+coefficient[0]
+    return np.exp(coefficient)
+    
+
+
+
+#generateOperationsPlot()
+generateExponentiationPlot()
