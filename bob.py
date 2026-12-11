@@ -1,6 +1,6 @@
 from functions.elgamal import generateKeyPair, encrypt, decrypt
 from functions.RSA import dechiffrementTRC, readRsaPrivateKey, readRsaPublicKey, chiffrementRSA, dechiffrementRSA
-from functions.primes import MillerRabin, testPrimalitéFermat, genere_nb_premier_rabin
+from functions.primes import testPrimalitéMillerRabin, testPrimalitéFermat, genere_nb_premier_rabin
 from functions.common import textToNumber, numberToText
 import base64
 
@@ -33,7 +33,7 @@ def bobRSA():
     print("dechiffrement TRC:", dechiffrementTRC(chiffré,PrivateKey,Ksize))
 
 def bobMiller():
-    print(MillerRabin(2821,5))
+    print(testPrimalitéMillerRabin(2821,5))
     print(testPrimalitéFermat(2821))
 
     print(genere_nb_premier_rabin(2**(8*256)-1,5))

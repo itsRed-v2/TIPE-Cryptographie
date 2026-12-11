@@ -24,7 +24,7 @@ def testPrimalitéFermat(n):
 #             print(i // amount, "%")
 #     return "premier", c
 
-def genere_nb_premier(valeurMax):
+def genere_nb_premier_fermat(valeurMax):
     a=randint(2,valeurMax)
     while testPrimalitéFermat(a) == False:
         a=randint(2, valeurMax)
@@ -76,7 +76,7 @@ def euclide_etendu_recursif(a,b):
 
     return v, -q*v + u
 
-def MillerRabin(n,t):
+def testPrimalitéMillerRabin(n,t):
     r=n-1
     s=0
     while r & 1 == 0:
@@ -98,7 +98,7 @@ def MillerRabin(n,t):
 
 def genere_nb_premier_rabin(valeurMax,t):
     a=randint(2,valeurMax)
-    while MillerRabin(a,t) == False:
+    while testPrimalitéMillerRabin(a,t) == False:
         a=randint(2, valeurMax)
     print("Rabin a attrapé un nombre premier sauvage !!")
     return a
@@ -114,7 +114,7 @@ def crible(n):
 def test_primalité(n, t):
     # Cette ligne n'appelle pas la fonction MillerRabin si
     # crible(n) retourne False, d'où l'optimisation.
-    return crible(n) and MillerRabin(n, t)
+    return crible(n) and testPrimalitéMillerRabin(n, t)
 
 def genere_nb_premier_crible_rabin(valeurMax: int, t: int, log=False):
     s = 0
@@ -128,7 +128,7 @@ def genere_nb_premier_crible_rabin(valeurMax: int, t: int, log=False):
             s += 1
             continue
         r += 1
-        if MillerRabin(a, t):
+        if testPrimalitéMillerRabin(a, t):
             if log:
                 print("Sieve:", s, "rabin:", r, "tot:", tot, f"{100*s/tot:.0f}%")
             return a

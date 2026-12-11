@@ -1,5 +1,5 @@
 from functions.common import exponentiationModulaire, textToNumber, numberToText, writeBytesToFile, readBytesFromFile
-from functions.primes import euclide_etendu_iteratif, genere_nb_premier, euclide_etendu_recursif, genere_nb_premier_crible_rabin
+from functions.primes import euclide_etendu_iteratif, euclide_etendu_recursif, genere_nb_premier_crible_rabin
 
 e = 65537
 

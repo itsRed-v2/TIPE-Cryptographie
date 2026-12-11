@@ -1,8 +1,16 @@
 from functions.common import exponentiationModulaireIterative, exponentiationModulaireRecursive, \
     exponentiationModulaireRecursiveBuggée
-from functions.common import measure
 from matplotlib import pyplot as plt
 import random
+import time
+
+def measure(nom: str, func):
+    start = time.time()
+    func()
+    end = time.time()
+    elapsed = end - start
+    print(f"'{nom}': {elapsed:.6f}")
+    return elapsed
 
 def generateOperationsPlot():
     fig, axs = plt.subplots(2)

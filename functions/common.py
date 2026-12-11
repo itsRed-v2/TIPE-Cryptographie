@@ -82,14 +82,3 @@ def readBytesFromFile(expectedSize: int, filename: str):
         assert len(buffer) == expectedSize and "Key size in file does not match expected size"
         return buffer
 
-################################
-# Mesures de temps d'execution #
-################################
-
-def measure(nom: str, func):
-    start = time.time()
-    func()
-    end = time.time()
-    elapsed = end - start
-    print(f"'{nom}': {elapsed:.6f}")
-    return elapsed
