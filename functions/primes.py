@@ -107,6 +107,8 @@ FIRST_PRIMES = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 
 
 def crible(n):
     for p in FIRST_PRIMES:
+        if n == p:
+            return True
         if n % p == 0:
             return False
     return True
@@ -121,9 +123,11 @@ def genere_nb_premier_crible_rabin(valeurMax: int, t: int, log=False):
     r = 0
     tot = 0
     while True:
-        a = randint(1, valeurMax)
+        a = randint(2, valeurMax)
         tot += 1
 
+        if a in FIRST_PRIMES:
+            return a
         if not crible(a):
             s += 1
             continue
